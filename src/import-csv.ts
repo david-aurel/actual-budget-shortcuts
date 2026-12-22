@@ -1,33 +1,33 @@
 import { z } from 'zod'
 import { parseCsvToTransactions } from './utils/parseCsv'
 import { sendTransactions } from './utils/actualBudget'
-import { RouterMiddleware } from '@oakserver/oak'
+import type { RequestHandler } from 'express'
 
 const bodyCodec = z.object({
   base64Csv: z.string(),
   accountId: z.string(),
 })
 
-export const importCsv: RouterMiddleware<'/:syncId/import-csv'> = async (
-  context
+export const importCsv: RequestHandler<{ syncId: string }> = async (
+  req,
+  res
 ) => {
   try {
-    const body = await context.request.body.json()
+    const body = req.body
     const { accountId, base64Csv } = bodyCodec.parse(body)
 
-    const { syncId } = context.params
+    const { syncId } = req.params
 
     const csvData = Buffer.from(base64Csv, 'base64').toString()
     const transactions = await parseCsvToTransactions(csvData, accountId)
 
     await sendTransactions(syncId)({ accountId, transactions })
 
-    context.response.body = { message: 'Success' }
+    res.json({ message: 'Success' })
   } catch (error) {
     console.error(error)
-    context.response.status = 500
-    context.response.body = {
+    res.status(500).json({
       message: error instanceof Error ? error.message : 'Unknown Error',
-    }
+    })
   }
 }

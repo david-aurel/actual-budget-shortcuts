@@ -13,6 +13,8 @@
   "author": "david-aurel",
   "license": "ISC",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
     "@types/node": "^25.6.0",
     "@types/node-cron": "^3.0.11",
     "eslint": "^10.3.0",
@@ -22,10 +24,10 @@
   },
   "dependencies": {
     "@actual-app/api": "^26.11.0",
-    "@oakserver/oak": "^14.1.0",
     "csvtojson": "^2.0.14",
     "dotenv": "^17.4.2",
     "envalid": "^8.1.1",
+    "express": "^5.3.0",
     "node-cron": "^4.6.0",
     "zod": "^4.4.3"
   }
