@@ -1,19 +1,19 @@
-import { RouterMiddleware } from '@oakserver/oak'
+import type { RequestHandler } from 'express'
 import * as actualBudget from './utils/actualBudget'
 
-export const getAccounts: RouterMiddleware<'/:syncId/get-accounts'> = async (
-  context
+export const getAccounts: RequestHandler<{ syncId: string }> = async (
+  req,
+  res
 ) => {
-  const { syncId } = context.params
+  const { syncId } = req.params
 
   try {
     const accounts = await actualBudget.getAccounts(syncId)()
-    context.response.body = accounts
+    res.json(accounts)
   } catch (error) {
     console.error(error)
-    context.response.status = 500
-    context.response.body = {
+    res.status(500).json({
       message: error instanceof Error ? error.message : 'Unknown Error',
-    }
+    })
   }
 }
